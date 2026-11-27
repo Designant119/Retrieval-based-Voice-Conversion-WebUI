@@ -1,0 +1,17 @@
+{
+  "no_data": true,
+  "verdict": null,
+  "epochs": [],
+  "mel_curve": [],
+  "gen_curve": [],
+  "disc_curve": [],
+  "table": "",
+  "last_epoch": 0,
+  "total_epoch": 150,
+  "save_every": 5,
+  "anomalies": {
+    "count": 0,
+    "lines": []
+  },
+  "exp_dir": "/home/user/Doubao/chats/38456076618346754/RVC/logs/offv2"
+}

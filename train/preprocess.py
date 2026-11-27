@@ -106,7 +106,9 @@ class PreProcess:
                         tmp_audio = audio[start:]
                         idx1 += 1
                         break
-            self.norm_write(tmp_audio, output_key, idx1)
+                # 尾巴必须每段都写，这行原来少四个空格跑到 for 外面，
+                # 结果每个切片的尾巴全丢，17 分钟素材只剩 9 分钟
+                self.norm_write(tmp_audio, output_key, idx1)
             if should_report(progress_index, total):
                 println(
                     i18n("[数据切分] 进度：%s/%s | %s")

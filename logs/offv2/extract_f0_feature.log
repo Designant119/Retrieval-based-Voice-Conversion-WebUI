@@ -1,0 +1,33 @@
+[F0 extraction] Pending: 361
+Loading RMVPE model
+[F0 extraction] Progress: 1/361 | Success: 1 | Skipped: 0 | 0_1.wav
+[F0 extraction] Progress: 31/361 | Success: 31 | Skipped: 0 | 16_1.wav
+[F0 extraction] Progress: 62/361 | Success: 62 | Skipped: 0 | 22_2.wav
+[F0 extraction] Progress: 93/361 | Success: 93 | Skipped: 0 | 2_4.wav
+[F0 extraction] Progress: 124/361 | Success: 124 | Skipped: 0 | 37_2.wav
+[F0 extraction] Progress: 155/361 | Success: 155 | Skipped: 0 | 44_2.wav
+[F0 extraction] Progress: 186/361 | Success: 186 | Skipped: 0 | 51_4.wav
+[F0 extraction] Progress: 217/361 | Success: 217 | Skipped: 0 | 5_1.wav
+[F0 extraction] Progress: 248/361 | Success: 248 | Skipped: 0 | 65_4.wav
+[F0 extraction] Progress: 279/361 | Success: 279 | Skipped: 0 | 71_3.wav
+All pitch values are zero; this audio is unusable and will be skipped: /home/user/Doubao/chats/38456076618346754/RVC/logs/offv2/1_16k_wavs/76_1.wav
+[F0 extraction] Progress: 310/361 | Success: 309 | Skipped: 1 | 78_0.wav
+[F0 extraction] Progress: 341/361 | Success: 340 | Skipped: 1 | 85_3.wav
+[F0 extraction] Progress: 361/361 | Success: 360 | Skipped: 1 | 9_5.wav
+[F0 extraction] Completed | Success: 360 | Skipped: 1 | Failed: 0
+[HuBERT features] Loading model: /home/user/Doubao/chats/38456076618346754/RVC/assets/hubert_base
+[HuBERT features] Device: cpu | Pending: 361 | Skipped: 0
+[HuBERT features] Progress: 1/361 | Success: 1 | Failed: 0 | 0_1.wav | (102, 768)
+[HuBERT features] Progress: 31/361 | Success: 31 | Failed: 0 | 16_1.wav | (184, 768)
+[HuBERT features] Progress: 62/361 | Success: 62 | Failed: 0 | 22_2.wav | (104, 768)
+[HuBERT features] Progress: 93/361 | Success: 93 | Failed: 0 | 2_4.wav | (57, 768)
+[HuBERT features] Progress: 124/361 | Success: 124 | Failed: 0 | 37_2.wav | (184, 768)
+[HuBERT features] Progress: 155/361 | Success: 155 | Failed: 0 | 44_2.wav | (104, 768)
+[HuBERT features] Progress: 186/361 | Success: 186 | Failed: 0 | 51_4.wav | (184, 768)
+[HuBERT features] Progress: 217/361 | Success: 217 | Failed: 0 | 5_1.wav | (184, 768)
+[HuBERT features] Progress: 248/361 | Success: 248 | Failed: 0 | 65_4.wav | (167, 768)
+[HuBERT features] Progress: 279/361 | Success: 279 | Failed: 0 | 71_3.wav | (50, 768)
+[HuBERT features] Progress: 310/361 | Success: 310 | Failed: 0 | 78_0.wav | (184, 768)
+[HuBERT features] Progress: 341/361 | Success: 341 | Failed: 0 | 85_3.wav | (199, 768)
+[HuBERT features] Progress: 361/361 | Success: 361 | Failed: 0 | 9_5.wav | (89, 768)
+[HuBERT features] Completed | Success: 361 | Skipped: 0 | Failed: 0

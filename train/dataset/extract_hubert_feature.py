@@ -18,6 +18,10 @@ else:
 import numpy as np
 import soundfile as sf
 import torch
+try:
+    torch.multiprocessing.set_sharing_strategy("file_system")
+except Exception:
+    pass
 import torch.nn.functional as F
 
 from configs.config import get_device_dtype_sm

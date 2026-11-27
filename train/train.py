@@ -191,15 +191,24 @@ def run(rank, n_gpus, hps, logger, use_ddp):
         collate_fn = TextAudioCollateMultiNSFsid()
     else:
         collate_fn = TextAudioCollate()
+    # 共享内存小的机器（Linux 默认 /dev/shm 才 64-256MB）撑不住 4 个 worker，
+    # 先量一下，不够就退回单进程，Windows 上没 /dev/shm 会走 except，保持官方 4
+    _nw = 4
+    try:
+        import shutil as _sh
+        if _sh.disk_usage("/dev/shm").free < 1024 ** 3:
+            _nw = 0
+    except Exception:
+        pass
     train_loader = DataLoader(
         train_dataset,
-        num_workers=4,
+        num_workers=_nw,
         shuffle=False,
         pin_memory=True,
         collate_fn=collate_fn,
         batch_sampler=train_sampler,
-        persistent_workers=True,
-        prefetch_factor=8,
+        persistent_workers=bool(_nw),
+        prefetch_factor=8 if _nw else None,
     )
     if hps.if_f0 == 1:
         net_g = RVC_Model_f0(

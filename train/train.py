@@ -1,4 +1,5 @@
 import os
+import sys
 import logging
 import warnings
 
@@ -171,6 +172,13 @@ def run(rank, n_gpus, hps, logger, use_ddp):
         # 面板读不到轮次和损失。子进程里自己补一个 FileHandler
         if not logger.handlers:
             logger = utils.get_logger(hps.model_dir)
+        # 面板是从 stdout 实时抓轮次和损失的，官方这里只往文件写。
+        # 加一个控制台 handler，文件那头读不到时还有这条画出曲线
+        if not any(isinstance(h, logging.StreamHandler) and not isinstance(h, logging.FileHandler)
+                   for h in logger.handlers):
+            sh = logging.StreamHandler(sys.stdout)
+            sh.setFormatter(logging.Formatter("%(message)s"))
+            logger.addHandler(sh)
         logger.info(hps)
         # utils.check_git_hash(hps.model_dir)
         writer = SummaryWriter(log_dir=hps.model_dir)

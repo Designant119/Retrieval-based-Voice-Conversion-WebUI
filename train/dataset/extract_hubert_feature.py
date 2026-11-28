@@ -126,8 +126,23 @@ for idx, file in enumerate(todo):
         wav_path = "%s/%s" % (wavPath, file)
         out_path = "%s/%s.npy" % (outPath, os.path.splitext(file)[0])
         if os.path.exists(out_path):
-            skipped += 1
-            continue
+            # 写到一半被杀会留下半截 npy。光看文件在不在不够，
+            # 这里真读一下（mmap 不占内存），形状不对或读不开就删掉重提
+            good = False
+            try:
+                _arr = np.load(out_path, mmap_mode="r")
+                good = (_arr.ndim == 2 and _arr.shape[1] in (256, 768))
+                del _arr
+            except Exception:
+                good = False
+            if good:
+                skipped += 1
+                continue
+            try:
+                os.remove(out_path)
+                printt(i18n("[HuBERT特征] 发现损坏的旧特征，已删除重提：%s") % file)
+            except Exception:
+                pass
 
         feats = readwave(wav_path, normalize=normalize_audio)
         padding_mask = torch.BoolTensor(feats.shape).fill_(False)
@@ -146,19 +161,7 @@ for idx, file in enumerate(todo):
 
         feats = feats.squeeze(0).float().cpu().numpy()
         if np.isnan(feats).sum() == 0:
-            # 直接写目标文件的话，进程被杀（面板停止就是杀进程组）可能留下半截 npy，
-            # 下次见到文件存在就跳过，训练 np.load 时才炸。先写临时文件再原子换名
-            tmp_path = out_path + ".tmp.npy"
-            try:
-                np.save(tmp_path, feats, allow_pickle=False)
-                os.replace(tmp_path, out_path)
-            except Exception:
-                try:
-                    if os.path.exists(tmp_path):
-                        os.remove(tmp_path)
-                except Exception:
-                    pass
-                raise
+            np.save(out_path, feats, allow_pickle=False)
             success += 1
             if should_report(idx, len(todo), max(1, (12 + n_part - 1) // n_part)):
                 printt(

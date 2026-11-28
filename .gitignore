@@ -1,0 +1,8 @@
+# 模型和训练产物不入库，这些是运行时要下载/生成的东西
+assets/hubert_base/
+assets/pretrained_v2/
+assets/rmvpe/
+assets/indices/
+logs/
+__pycache__/
+*.pyc

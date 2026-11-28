@@ -154,11 +154,23 @@ def main():
     for i in range(n_gpus):
         children[i].join()
 
+    # 子进程崩了 join() 不报错，父进程照样 0 退出，外面的面板会当成“训练完成”，
+    # 结果既没存档也没模型。这里把非 0 退出码抛出去
+    codes = [c.exitcode for c in children]
+    bad = [c for c in codes if c not in (0, None)]
+    if bad:
+        print(i18n("训练子进程异常退出，退出码：%s") % bad[0])
+        raise SystemExit(bad[0])
+
 
 def run(rank, n_gpus, hps, logger, use_ddp):
     global global_step
     if rank == 0:
-        # logger = utils.get_logger(hps.model_dir)
+        # 子进程里的 logger 是从父进程 pickle 过来的，只带名字不带 handler。
+        # CPU 训练走 mp.Process 起子进程，train.log 里就只有父进程那一行，
+        # 面板读不到轮次和损失。子进程里自己补一个 FileHandler
+        if not logger.handlers:
+            logger = utils.get_logger(hps.model_dir)
         logger.info(hps)
         # utils.check_git_hash(hps.model_dir)
         writer = SummaryWriter(log_dir=hps.model_dir)

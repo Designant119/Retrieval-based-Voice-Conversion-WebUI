@@ -204,7 +204,7 @@ def run(rank, n_gpus, hps, logger, use_ddp):
         train_dataset,
         num_workers=_nw,
         shuffle=False,
-        pin_memory=True,
+        pin_memory=torch.cuda.is_available(),  # 没显卡锁页内存白占，还刷警告
         collate_fn=collate_fn,
         batch_sampler=train_sampler,
         persistent_workers=bool(_nw),

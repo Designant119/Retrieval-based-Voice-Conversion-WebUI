@@ -55,12 +55,19 @@ def link_added_index(added_path, speaker_id=None):
         os.makedirs(outside_index_root, exist_ok=True)
         source = os.path.abspath(added_path)
         outside_root = os.path.abspath(outside_index_root)
-        if os.path.commonpath([source, outside_root]) == outside_root:
-            log(speaker_scope(i18n("[索引训练] 外部索引链接已存在：%s") % source, speaker_id))
-            return
         target = os.path.abspath(
             os.path.join(outside_index_root, "%s_%s" % (exp_name, added_name))
         )
+        # Windows 上 logs 和 assets 不在一个盘时 commonpath 会抛 ValueError。
+        # 先把 target 算出来，抛了就当“不在内部”继续往复制那条路走，
+        # 原来 target 在 commonpath 后面才算，跨盘回退会 UnboundLocalError
+        try:
+            inside = os.path.commonpath([source, outside_root]) == outside_root
+        except ValueError:
+            inside = False
+        if inside:
+            log(speaker_scope(i18n("[索引训练] 外部索引链接已存在：%s") % source, speaker_id))
+            return
         if os.path.lexists(target):
             try:
                 if os.path.samefile(source, target):

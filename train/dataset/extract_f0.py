@@ -60,6 +60,17 @@ def printt(strr):
     print(strr)
     f.write("%s\n" % strr)
     f.flush()
+def f0_ok(path):
+    """音高 npy 是一维。能读、非空、大小和头对得上才算好，半截的算坏"""
+    try:
+        a = np.load(path, mmap_mode="r")
+        if a.ndim != 1 or a.size == 0:
+            return False
+        return a.offset + a.nbytes == os.path.getsize(path)
+    except Exception:
+        return False
+
+
 class FeatureInput(object):
     def __init__(self, samplerate=16000, hop_size=160):
         self.fs = samplerate
@@ -196,9 +207,7 @@ if __name__ == "__main__":
             continue
         opt_path1 = "%s/%s" % (opt_root1, name)
         opt_path2 = "%s/%s" % (opt_root2, name)
-        if os.path.exists(opt_path1 + ".npy") and os.path.exists(
-            opt_path2 + ".npy"
-        ):
+        if f0_ok(opt_path1 + ".npy") and f0_ok(opt_path2 + ".npy"):
             continue
         paths.append([inp_path, opt_path1, opt_path2])
 

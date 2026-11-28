@@ -75,13 +75,20 @@ def link_added_index(added_path, speaker_id=None):
             os.symlink(source, target)
         log(speaker_scope(i18n("[索引训练] 已链接索引到外部目录：%s") % outside_index_root, speaker_id))
     except Exception:
-        log(
-            speaker_scope(
-                i18n("[索引训练][失败] 无法链接索引到外部目录：%s\n%s")
-                % (outside_index_root, traceback.format_exc()),
-                speaker_id,
+        # 链接失败多半是跨盘（Windows 上 logs 在 C、assets 在 D 就会这样），
+        # 硬链接建不了就直接复制一份，别让索引悄悄失踪
+        try:
+            import shutil as _sh
+            _sh.copyfile(source, target)
+            log(speaker_scope(i18n("[索引训练] 链接失败，已改为复制索引到外部目录：%s") % target, speaker_id))
+        except Exception:
+            log(
+                speaker_scope(
+                    i18n("[索引训练][失败] 无法链接索引到外部目录：%s\n%s")
+                    % (outside_index_root, traceback.format_exc()),
+                    speaker_id,
+                )
             )
-        )
 
 
 if not os.path.isdir(feature_dir) or not os.listdir(feature_dir):

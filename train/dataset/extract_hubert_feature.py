@@ -87,6 +87,19 @@ def readwave(wav_path, normalize=False):
     return feats
 
 
+def feature_ok(path, dim):
+    """能正常读、维度对、文件大小和头里的 shape 对得上才算好。
+    只查 exists 会放过写了一半的 npy"""
+    try:
+        a = np.load(path, mmap_mode="r")
+        if a.ndim != 2 or a.shape[0] == 0 or a.shape[1] != dim:
+            return False
+        return a.offset + a.nbytes == os.path.getsize(path)
+    except Exception:
+        return False
+
+
+FEAT_DIM = 256 if version == "v1" else 768
 assigned_files = [
     file
     for file in sorted(os.listdir(wavPath))[i_part::n_part]
@@ -95,9 +108,7 @@ assigned_files = [
 todo = [
     file
     for file in assigned_files
-    if not os.path.exists(
-        "%s/%s.npy" % (outPath, os.path.splitext(file)[0])
-    )
+    if not feature_ok("%s/%s.npy" % (outPath, os.path.splitext(file)[0]), FEAT_DIM)
 ]
 skipped = len(assigned_files) - len(todo)
 if len(todo) == 0:
@@ -128,14 +139,7 @@ for idx, file in enumerate(todo):
         if os.path.exists(out_path):
             # 写到一半被杀会留下半截 npy。光看文件在不在不够，
             # 这里真读一下（mmap 不占内存），形状不对或读不开就删掉重提
-            good = False
-            try:
-                _arr = np.load(out_path, mmap_mode="r")
-                good = (_arr.ndim == 2 and _arr.shape[1] in (256, 768))
-                del _arr
-            except Exception:
-                good = False
-            if good:
+            if feature_ok(out_path, FEAT_DIM):
                 skipped += 1
                 continue
             try:

@@ -129,6 +129,24 @@ if not feature_groups or not any(feature_groups.values()):
     log(i18n("[索引训练][失败] 请先进行特征提取"))
     raise SystemExit(1)
 
+# 重新训练同一个实验名时，特征会整批重提，但旧的索引文件还躺在目录里。
+# 以前只要看到同名索引就直接“跳过”，结果换了数据还是拿旧索引去变声。
+# 这里按时间对一下：索引比最新一份特征还新才算能用，否则重建
+_feat_mtimes = []
+for _p in feature_paths:
+    try:
+        _feat_mtimes.append(os.path.getmtime(_p))
+    except OSError:
+        pass
+FEAT_NEWEST = max(_feat_mtimes) if _feat_mtimes else 0
+
+
+def _still_fresh(index_path):
+    try:
+        return bool(index_path) and os.path.getmtime(index_path) >= FEAT_NEWEST
+    except OSError:
+        return False
+
 
 def train_one_speaker(speaker_id, paths):
     scope = lambda message: speaker_scope(message, speaker_id)
@@ -159,6 +177,15 @@ def train_one_speaker(speaker_id, paths):
                 % (exp_name, exp_name, version, suffix),
             )
         )
+    # 索引比特征旧，说明中间重训过，旧索引不能再用
+    if existing_trained_path and not _still_fresh(existing_trained_path):
+        log(scope(i18n("[索引训练] 特征已更新，旧 trained 索引作废：%s")
+                  % os.path.basename(existing_trained_path)))
+        existing_trained_path = ""
+    if existing_added_path and not _still_fresh(existing_added_path):
+        log(scope(i18n("[索引训练] 特征已更新，旧 added 索引作废：%s")
+                  % os.path.basename(existing_added_path)))
+        existing_added_path = ""
     if existing_added_path:
         if existing_trained_path:
             log(

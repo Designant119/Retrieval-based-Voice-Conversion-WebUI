@@ -30,6 +30,9 @@ def normalize_speaker_info(speaker_info):
 
 def savee(ckpt, sr, if_f0, name, epoch, version, hps):
     try:
+        # assets/weights 可能压根不存在（干净仓库就没有），
+        # torch.save 会直接抛，被下面那个 except 一吞，训练跑完模型就没了
+        os.makedirs("assets/weights", exist_ok=True)
         opt = OrderedDict()
         opt["weight"] = {}
         for key in ckpt.keys():
@@ -65,7 +68,8 @@ def savee(ckpt, sr, if_f0, name, epoch, version, hps):
             opt["speaker_info"] = speaker_info
         torch.save(opt, "assets/weights/%s.pth" % name)
         return i18n("成功")
-    except:
+    except Exception:
+        traceback.print_exc()
         return traceback.format_exc()
 
 

@@ -1,5 +1,12 @@
 import os
 import sys
+
+# Windows 便携版解释器（embeddable）带 ._pth，启动时是隔离模式，
+# 脚本目录和 PYTHONPATH 都不进 sys.path，直接跑这个脚本会 import 不到 i18n/infer。
+# 这里自己把 RVC 根目录塞进去，两种解释器都能用
+_rvc_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _rvc_root not in sys.path:
+    sys.path.insert(0, _rvc_root)
 import traceback
 
 import parselmouth

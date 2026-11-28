@@ -1,5 +1,12 @@
 import os
 import sys
+
+# Windows 便携版解释器（embeddable）带 ._pth，启动时是隔离模式，
+# 脚本目录和 PYTHONPATH 都不进 sys.path，直接跑这个脚本会 import 不到 i18n/infer。
+# 这里自己把 RVC 根目录塞进去，两种解释器都能用
+_rvc_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _rvc_root not in sys.path:
+    sys.path.insert(0, _rvc_root)
 import traceback
 
 device = sys.argv[1]
@@ -139,7 +146,19 @@ for idx, file in enumerate(todo):
 
         feats = feats.squeeze(0).float().cpu().numpy()
         if np.isnan(feats).sum() == 0:
-            np.save(out_path, feats, allow_pickle=False)
+            # 直接写目标文件的话，进程被杀（面板停止就是杀进程组）可能留下半截 npy，
+            # 下次见到文件存在就跳过，训练 np.load 时才炸。先写临时文件再原子换名
+            tmp_path = out_path + ".tmp.npy"
+            try:
+                np.save(tmp_path, feats, allow_pickle=False)
+                os.replace(tmp_path, out_path)
+            except Exception:
+                try:
+                    if os.path.exists(tmp_path):
+                        os.remove(tmp_path)
+                except Exception:
+                    pass
+                raise
             success += 1
             if should_report(idx, len(todo), max(1, (12 + n_part - 1) // n_part)):
                 printt(

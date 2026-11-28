@@ -208,10 +208,14 @@ def run(rank, n_gpus, hps, logger, use_ddp):
         collate_fn = TextAudioCollate()
     # 共享内存小的机器（Linux 默认 /dev/shm 才 64-256MB）撑不住 4 个 worker，
     # 先量一下，不够就退回单进程，Windows 上没 /dev/shm 会走 except，保持官方 4
-    _nw = 4
+    # 默认跟官方一样 4。面板可以用 RVC_NUM_WORKERS 传别的值
+    try:
+        _nw = max(0, min(16, int(os.environ.get("RVC_NUM_WORKERS", "4"))))
+    except Exception:
+        _nw = 4
     try:
         import shutil as _sh
-        if _sh.disk_usage("/dev/shm").free < 1024 ** 3:
+        if _sh.disk_usage("/dev/shm").free < 1024 ** 3 and _nw > 0:
             _nw = 0
     except Exception:
         pass
